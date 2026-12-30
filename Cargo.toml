@@ -12,13 +12,14 @@
 [package]
 edition = "2024"
 rust-version = "1.91"
-name = "tract-wgpu"
+name = "tarpi-tract-wgpu"
 version = "0.23.12"
 authors = ["Ckristian Zoli <czoli1976@users.noreply.github.com>"]
 build = false
 include = [
     "/Cargo.toml",
     "/LICENSE*",
+    "/README.md",
     "/src/**/*.rs",
     "/src/**/*.wgsl",
 ]
@@ -27,8 +28,8 @@ autobins = false
 autoexamples = false
 autotests = false
 autobenches = false
-description = "Tiny, no-nonsense, self contained, TensorFlow and ONNX inference"
-readme = false
+description = "tarpi's temporary tract-wgpu fork (Vulkan-only wgpu on Android/Termux)"
+readme = "README.md"
 keywords = [
     "TensorFlow",
     "NeuralNetworks",
@@ -37,7 +38,7 @@ keywords = [
 ]
 categories = ["science"]
 license = "MIT OR Apache-2.0"
-repository = "https://github.com/sonos/tract"
+repository = "https://github.com/qxb3/tract"
 resolver = "2"
 
 [badges.maintenance]
@@ -82,9 +83,17 @@ version = "=0.23.12"
 [dependencies.tract-transformers]
 version = "=0.23.12"
 
-[dependencies.wgpu]
+# Android/Termux is headless for tarpi: GLES is not needed and eagerly
+# initializing EGL can abort before wgpu reaches the Vulkan backend. Build
+# Vulkan only on Android; see README.md.
+[target.'cfg(not(target_os = "android"))'.dependencies.wgpu]
 version = "31.0.1"
 features = ["fragile-send-sync-non-atomic-wasm"]
+
+[target.'cfg(target_os = "android")'.dependencies.wgpu]
+version = "31.0.1"
+default-features = false
+features = ["fragile-send-sync-non-atomic-wasm", "std", "vulkan", "wgsl"]
 
 [dev-dependencies.metrics]
 version = "0.24.6"
